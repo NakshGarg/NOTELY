@@ -1,0 +1,49 @@
+{
+  "users": [
+    {
+      "id": 1,
+      "role": "teacher",
+      "name": "Demo Teacher",
+      "email": "teacher@example.com",
+      "password": "123456",
+      "roll_no": null,
+      "semester": null,
+      "course": null
+    },
+    {
+      "id": 2,
+      "role": "student",
+      "name": "Demo Student",
+      "email": "student@example.com",
+      "password": "123456",
+      "roll_no": "2026CSE014",
+      "semester": "Semester 4",
+      "course": "B.Tech CSE"
+    },
+    {
+      "id": 3,
+      "role": "student",
+      "name": "Naksh Garg",
+      "email": "24011001075@hcesonepat.ac.in",
+      "password": "1234567",
+      "roll_no": "24011001075",
+      "semester": "4th",
+      "course": "BTech"
+    }
+  ],
+  "notes": [
+    {
+      "id": "seed-1",
+      "title": "Operating Systems Revision",
+      "subject": "Operating Systems",
+      "course": "B.Tech CSE",
+      "semester": "Semester 4",
+      "faculty": "Demo Teacher",
+      "teacher_email": "teacher@example.com",
+      "text": "Process scheduling, deadlocks, memory management, and quick theory notes for revision week.",
+      "pdf_filename": null,
+      "pdf_original_name": null
+    }
+  ],
+  "next_user_id": 4
+}

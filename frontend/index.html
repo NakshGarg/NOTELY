@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Notely</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=Cormorant+Garamond:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="bg-orb orb-a"></div>
+  <div class="bg-orb orb-b"></div>
+
+  <main class="app">
+    <section class="screen active" id="roleScreen">
+      <article class="card hero">
+        <p class="tag">Notely</p>
+        <h1>Choose your academic workspace</h1>
+        <p class="muted">Semester-ready notes for students, upload tools for teachers, and a clean AI-assisted study flow.</p>
+        <div class="actions">
+          <button class="btn btn-primary" data-role="student">I'm a Student</button>
+          <button class="btn btn-secondary" data-role="teacher">I'm a Teacher</button>
+        </div>
+      </article>
+    </section>
+
+    <section class="screen" id="authScreen">
+      <div class="auth-grid">
+        <article class="card info-card">
+          <p class="tag" id="authTag">Student Access</p>
+          <h2 id="authHeadline">Sign in to your scholar dashboard</h2>
+          <p class="muted" id="authCopy">Track semester notes, quick summaries, and organized study resources in one place.</p>
+          <div class="mini-grid">
+            <div><span>Smart filtering</span><strong>Notes matched to semester and course.</strong></div>
+            <div><span>Teacher workflow</span><strong>Upload notes and share them instantly.</strong></div>
+          </div>
+        </article>
+
+        <article class="card form-card">
+          <div class="row between">
+            <div>
+              <p class="tag" id="formModeTag">Login</p>
+              <h3 id="formTitle">Welcome back</h3>
+            </div>
+            <button class="link-btn" id="backBtn" type="button">Change role</button>
+          </div>
+
+          <form id="authForm">
+            <div class="fields" id="signupFields">
+              <label class="field hidden" data-signup><span>Name</span><input id="name" name="name" placeholder="Enter full name" /></label>
+              <label class="field hidden student-only" data-signup><span>Roll Number</span><input id="roll" name="roll" placeholder="Enter roll number" /></label>
+              <label class="field hidden student-only" data-signup><span>Semester</span><input id="semester" name="semester" placeholder="Enter semester" /></label>
+              <label class="field hidden" data-signup><span>Course</span><input id="course" name="course" placeholder="Enter course name" /></label>
+            </div>
+            <label class="field"><span>Email</span><input id="email" name="email" type="email" placeholder="Enter email" required /></label>
+            <label class="field"><span>Password</span><input id="password" name="password" type="password" placeholder="Enter password" required /></label>
+            <button class="btn btn-primary full" id="submitBtn" type="submit">Login</button>
+          </form>
+
+          <p class="switch-line">
+            <span id="switchLabel">Need an account?</span>
+            <button class="link-btn" id="toggleAuth" type="button">Switch to Signup</button>
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <section class="screen" id="appScreen">
+      <div class="layout">
+        <aside class="card sidebar" id="sidebar">
+          <div class="row between">
+            <div>
+              <p class="tag">Notely</p>
+            </div>
+            <button class="icon mobile" id="closeSidebar" type="button">x</button>
+          </div>
+          <div class="profile">
+            <span id="avatar">N</span>
+            <div>
+              <strong id="profileName">User</strong>
+              <p id="profileRole">Role</p>
+            </div>
+          </div>
+          <nav id="nav"></nav>
+        </aside>
+
+        <section class="content">
+          <header class="card topbar">
+            <button class="icon mobile" id="openSidebar" type="button">Menu</button>
+            <div>
+              <p class="tag" id="pageTag">Dashboard</p>
+              <h2 id="pageTitle">Student Dashboard</h2>
+            </div>
+            <span class="chip" id="today"></span>
+          </header>
+
+          <section id="dashboardView">
+            <div class="grid">
+              <article class="card banner">
+                <div>
+                  <p class="tag" id="heroTag">Learning Workspace</p>
+                  <h1 id="heroTitle">Study inside a structured note system.</h1>
+                  <p class="muted" id="heroText">Move faster with organized resources, summaries, and note tools.</p>
+                </div>
+                <div class="stats">
+                  <div><span>Total Notes</span><strong id="statNotes">0</strong></div>
+                  <div><span>Summaries</span><strong id="statSummaries">0</strong></div>
+                  <div><span>Uploads</span><strong id="statUploads">0</strong></div>
+                </div>
+              </article>
+
+              <article class="card overview">
+                <div class="row between">
+                  <div>
+                    <p class="tag">Profile</p>
+                    <h3>Academic Snapshot</h3>
+                  </div>
+                  <span class="chip" id="modeChip">Overview</span>
+                </div>
+                <div class="overview-grid" id="overviewGrid"></div>
+              </article>
+
+              <article class="card notes">
+                <div class="row between">
+                  <div>
+                    <p class="tag" id="notesTag">Notes</p>
+                    <h3 id="notesHeading">Semester Notes</h3>
+                  </div>
+                  <span class="chip" id="filterChip">Filtered</span>
+                </div>
+                <div class="notes-grid" id="notesGrid"></div>
+              </article>
+
+              <article class="card upload hidden" id="uploadPanel">
+                <div>
+                  <p class="tag">Teacher Tools</p>
+                  <h3>Upload Notes</h3>
+                </div>
+                <form id="uploadForm">
+                  <div class="fields compact">
+                    <label class="field"><span>Title</span><input id="uTitle" name="uTitle" placeholder="Note title" required /></label>
+                    <label class="field"><span>Subject</span><input id="uSubject" name="uSubject" placeholder="Subject name" required /></label>
+                    <label class="field"><span>Course</span><input id="uCourse" name="uCourse" placeholder="Course name" required /></label>
+                    <label class="field"><span>Semester</span><input id="uSemester" name="uSemester" placeholder="Semester" required /></label>
+                    <label class="field"><span>Faculty</span><input id="uFaculty" name="uFaculty" placeholder="Faculty name" required /></label>
+                    <label class="field"><span>PDF</span><input id="uFile" type="file" accept=".pdf" /></label>
+                    <label class="field wide"><span>Note text</span><textarea id="uText" name="uText" rows="5" placeholder="Paste note text if you are not uploading a PDF"></textarea></label>
+                  </div>
+                  <button class="btn btn-primary" type="submit">Upload Note</button>
+                  <p class="muted" id="uploadStatus">Upload notes semester-wise for students.</p>
+                </form>
+              </article>
+            </div>
+          </section>
+
+          <section class="note-view hidden" id="noteView">
+            <button class="link-btn back" id="backToDashboard" type="button"><- Back to dashboard</button>
+            <div class="note-layout">
+              <article class="card note-main">
+                <div class="row between">
+                  <div>
+                    <p class="tag" id="noteSubject">Subject</p>
+                    <h2 id="noteTitle">Title</h2>
+                  </div>
+                  <span class="chip" id="noteMeta">Faculty | Semester</span>
+                </div>
+                <div class="detail-grid" id="noteDetails"></div>
+                <div class="note-content" id="noteContent"></div>
+              </article>
+
+              <aside class="side-stack">
+                <article class="card">
+                  <div>
+                    <p class="tag">AI Tools</p>
+                    <h3>Study Assistant</h3>
+                  </div>
+                  <div class="tool-grid">
+                    <button class="btn btn-primary sm" data-tool="summary">Rapid Recap</button>
+                    <button class="btn btn-secondary sm" data-tool="questions">Exam Ace Questions</button>
+                    <button class="btn btn-secondary sm" data-tool="quiz">Quiz Builder</button>
+                    <button class="btn btn-secondary sm" data-tool="story">Memory Storyline</button>
+                  </div>
+                  <p class="muted" id="toolStatus">Choose a tool to transform this note.</p>
+                  <div class="tool-output" id="toolOutput"></div>
+                </article>
+
+                <article class="card">
+                  <div>
+                    <p class="tag">PDF Or Text Summary</p>
+                    <h3>Revision Workspace</h3>
+                  </div>
+                  <label class="field">
+                    <span>Upload PDF notes</span>
+                    <input id="summaryFile" type="file" accept=".pdf" />
+                  </label>
+                  <label class="field">
+                    <span>Paste notes for summary</span>
+                    <textarea id="summaryText" rows="7" placeholder="Paste note text here, or open a note to auto-fill this workspace. If a PDF is selected, the PDF will be used first."></textarea>
+                  </label>
+                  <div class="preview hidden" id="summaryPreview"></div>
+                  <div class="row gap">
+                    <button class="btn btn-primary sm" id="generateSummary" type="button">Generate Summary</button>
+                    <button class="btn btn-secondary sm" id="clearSummary" type="button">Clear</button>
+                  </div>
+                  <div class="summary-box hidden" id="summaryBox"></div>
+                </article>
+              </aside>
+            </div>
+          </section>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <section class="chat card">
+    <button class="btn btn-primary sm" id="chatToggle" type="button">Ask Doubt</button>
+    <div class="chat-panel hidden" id="chatPanel">
+      <div class="row between">
+        <div>
+          <p class="tag">Study Support</p>
+          <h3>Quick Doubt Solver</h3>
+        </div>
+        <button class="icon" id="chatClose" type="button">x</button>
+      </div>
+      <div class="messages" id="messages"></div>
+      <form class="chat-form" id="chatForm">
+        <input id="chatInput" placeholder="Ask about notes, revision, or concepts..." />
+        <button class="btn btn-primary sm" type="submit">Send</button>
+      </form>
+    </div>
+  </section>
+
+  <script src="script.js"></script>
+</body>
+</html>
