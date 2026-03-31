@@ -46,22 +46,21 @@ const uploadStatus = document.getElementById("uploadStatus");
 
 const dashboardView = document.getElementById("dashboardView");
 const noteView = document.getElementById("noteView");
+const noteLayout = document.getElementById("noteLayout");
 const backToDashboard = document.getElementById("backToDashboard");
 const noteSubject = document.getElementById("noteSubject");
 const noteTitle = document.getElementById("noteTitle");
 const noteMeta = document.getElementById("noteMeta");
 const noteDetails = document.getElementById("noteDetails");
+const notePdfPanel = document.getElementById("notePdfPanel");
+const notePdfName = document.getElementById("notePdfName");
+const notePdfLink = document.getElementById("notePdfLink");
+const notePdfFrame = document.getElementById("notePdfFrame");
 const noteContent = document.getElementById("noteContent");
+const studyToolsPanel = document.getElementById("studyToolsPanel");
 const toolButtons = document.querySelectorAll("[data-tool]");
 const toolStatus = document.getElementById("toolStatus");
 const toolOutput = document.getElementById("toolOutput");
-
-const summaryFile = document.getElementById("summaryFile");
-const summaryText = document.getElementById("summaryText");
-const summaryPreview = document.getElementById("summaryPreview");
-const generateSummary = document.getElementById("generateSummary");
-const clearSummary = document.getElementById("clearSummary");
-const summaryBox = document.getElementById("summaryBox");
 
 const openSidebar = document.getElementById("openSidebar");
 const closeSidebar = document.getElementById("closeSidebar");
@@ -101,7 +100,6 @@ const state = {
   authMode: "login",
   currentView: "dashboard",
   currentNoteId: null,
-  summaryPdfFile: null,
   user: {
     name: "Guest Scholar",
     email: "",
@@ -139,6 +137,47 @@ function getVisibleNotes() {
 
 function getCurrentNote() {
   return state.notes.find(note => note.id === state.currentNoteId) || null;
+}
+
+function isTeacherRole() {
+  return state.selectedRole === "teacher";
+}
+
+function resetNoteTools() {
+  toolStatus.textContent = "Choose a tool to transform this note.";
+  toolOutput.textContent = "";
+}
+
+function updateStudyToolsVisibility() {
+  const showTools = !isTeacherRole() && !noteView.classList.contains("hidden");
+  studyToolsPanel.classList.toggle("hidden", !showTools);
+  noteLayout.classList.toggle("tools-hidden", !showTools);
+}
+
+function applyAuthenticatedUser(user) {
+  state.user.name = user.name || (isTeacherRole() ? "Teacher Portal" : "Student Scholar");
+  state.user.email = user.email || "";
+  state.user.course = user.course || (isTeacherRole() ? "Faculty Workspace" : state.user.course);
+  state.user.roll = user.roll_no || (isTeacherRole() ? "Faculty ID" : state.user.roll);
+  state.user.semester = user.semester || (isTeacherRole() ? "All Semesters" : state.user.semester);
+}
+
+function resetSession() {
+  state.currentView = "dashboard";
+  state.currentNoteId = null;
+  state.selectedRole = null;
+  state.notes = [];
+  state.user = {
+    name: "Guest Scholar",
+    email: "",
+    role: "",
+    course: "B.Tech",
+    semester: "Semester 4",
+    roll: "N/A"
+  };
+  authForm.reset();
+  sidebar.classList.remove("open");
+  updateStudyToolsVisibility();
 }
 
 function setRole(role) {
@@ -206,22 +245,23 @@ function buildNav() {
 }
 
 function renderOverview() {
+  const noteCount = getVisibleNotes().length;
   const rows =
-    state.selectedRole === "teacher"
+    isTeacherRole()
       ? [
           ["Role", "Teacher Dashboard"],
           ["Focus", "Upload and manage notes"],
           ["Coverage", "All semesters"],
           ["Status", "Ready to share material"],
-          ["Uploads", `${state.notes.length} total notes`],
-          ["Support", "Gemini AI tools connected"]
+          ["Uploads", `${noteCount} total notes`],
+          ["Tools", "Upload notes and manage PDFs"]
         ]
       : [
           ["Role", "Student Dashboard"],
           ["Course", state.user.course],
           ["Semester", state.user.semester],
           ["Roll Number", state.user.roll],
-          ["Notes Ready", `${getVisibleNotes().length} subjects`],
+          ["Notes Ready", `${noteCount} subjects`],
           ["Support", "Gemini AI tools connected"]
         ];
 
@@ -246,13 +286,13 @@ function renderNotes() {
         <div>
           <p class="tag">No Notes Yet</p>
           <h3>${
-            state.selectedRole === "teacher"
+            isTeacherRole()
               ? "Start sharing material"
               : "Nothing shared for your dashboard yet"
           }</h3>
         </div>
         <p>${
-          state.selectedRole === "teacher"
+          isTeacherRole()
             ? "Upload your first note and it will appear here for both teacher and student dashboards."
             : "Ask your teacher to upload notes for your semester, then refresh this dashboard."
         }</p>
@@ -287,32 +327,33 @@ function renderNotes() {
 
 function renderDashboard() {
   const notes = getVisibleNotes();
-  const summaryCount = Math.max(1, Math.min(notes.length, 3));
+  const summaryCount = isTeacherRole() ? notes.filter(note => note.pdf_url).length : Math.max(1, Math.min(notes.length, 3));
 
   avatar.textContent = (state.user.name || "U").charAt(0).toUpperCase();
   profileName.textContent = state.user.name;
   profileRole.textContent = getRoleLabel(state.selectedRole);
   today.textContent = formatDate();
   pageTag.textContent = "Dashboard";
-  pageTitle.textContent = state.selectedRole === "teacher" ? "Teacher Dashboard" : "Student Dashboard";
-  heroTag.textContent = state.selectedRole === "teacher" ? "Teaching Workspace" : "Learning Workspace";
+  pageTitle.textContent = isTeacherRole() ? "Teacher Dashboard" : "Student Dashboard";
+  heroTag.textContent = isTeacherRole() ? "Teaching Workspace" : "Learning Workspace";
   heroTitle.textContent =
-    state.selectedRole === "teacher"
+    isTeacherRole()
       ? "Organize and upload notes for every class."
       : "Study inside a structured note system.";
   heroText.textContent =
-    state.selectedRole === "teacher"
+    isTeacherRole()
       ? "Keep semester notes ready, update material quickly, and support students with cleaner resources."
       : "Move faster with organized resources, summaries, and note tools.";
   statNotes.textContent = String(notes.length);
   statSummaries.textContent = String(summaryCount);
   statUploads.textContent = String(state.notes.length);
-  modeChip.textContent = state.selectedRole === "teacher" ? "Faculty Mode" : "Student Mode";
-  notesTag.textContent = state.selectedRole === "teacher" ? "Uploaded Notes" : "Notes";
+  modeChip.textContent = isTeacherRole() ? "Faculty Mode" : "Student Mode";
+  notesTag.textContent = isTeacherRole() ? "Uploaded Notes" : "Notes";
   notesHeading.textContent =
-    state.selectedRole === "teacher" ? "Manage Shared Material" : "Semester Notes";
-  filterChip.textContent = state.selectedRole === "teacher" ? "All Students" : state.user.semester;
-  uploadPanel.classList.toggle("hidden", state.selectedRole !== "teacher");
+    isTeacherRole() ? "Manage Shared Material" : "Semester Notes";
+  filterChip.textContent = isTeacherRole() ? "All Students" : state.user.semester;
+  uploadPanel.classList.toggle("hidden", !isTeacherRole());
+  updateStudyToolsVisibility();
 
   renderOverview();
   renderNotes();
@@ -323,24 +364,8 @@ function openDashboard() {
   state.currentView = "dashboard";
   dashboardView.classList.remove("hidden");
   noteView.classList.add("hidden");
+  updateStudyToolsVisibility();
   renderDashboard();
-}
-
-function updateSummaryPreview(note) {
-  if (state.summaryPdfFile) {
-    summaryPreview.classList.remove("hidden");
-    summaryPreview.innerHTML = `<span>Selected PDF</span><strong>${state.summaryPdfFile.name}</strong>`;
-    return;
-  }
-
-  if (!note) {
-    summaryPreview.classList.add("hidden");
-    summaryPreview.innerHTML = "";
-    return;
-  }
-
-  summaryPreview.classList.remove("hidden");
-  summaryPreview.innerHTML = `<span>Loaded from note</span><strong>${note.title}</strong>`;
 }
 
 function openNote(noteId) {
@@ -356,35 +381,35 @@ function openNote(noteId) {
   noteMeta.textContent = `${note.faculty} | ${note.semester}`;
   noteDetails.innerHTML = `
     <div><span>Course</span><strong>${note.course}</strong></div>
-    <div><span>Shared By</span><strong>${note.teacher_email || note.faculty}</strong></div>
     <div><span>Faculty</span><strong>${note.faculty}</strong></div>
     <div><span>Semester</span><strong>${note.semester}</strong></div>
   `;
-  noteContent.textContent = note.text;
 
-  toolStatus.textContent = "Choose a tool to transform this note.";
-  toolOutput.textContent = "";
+  if (note.pdf_url) {
+    const pdfUrl = `${API_BASE_URL}${note.pdf_url}`;
+    notePdfPanel.classList.remove("hidden");
+    notePdfName.textContent = note.pdf_original_name || `${note.title}.pdf`;
+    notePdfLink.href = pdfUrl;
+    notePdfFrame.src = pdfUrl;
+  } else {
+    notePdfPanel.classList.add("hidden");
+    notePdfName.textContent = "Uploaded note file";
+    notePdfLink.href = "#";
+    notePdfFrame.src = "";
+  }
 
-  state.summaryPdfFile = null;
-  summaryFile.value = "";
-  summaryText.value = note.text;
-  summaryBox.classList.add("hidden");
-  summaryBox.textContent = "";
-  updateSummaryPreview(note);
+  noteContent.textContent = note.text || "No text content added for this note.";
+  resetNoteTools();
 
   dashboardView.classList.add("hidden");
   noteView.classList.remove("hidden");
+  updateStudyToolsVisibility();
   buildNav();
 }
 
 function handleNav(view) {
   if (view === "logout") {
-    state.currentView = "dashboard";
-    state.currentNoteId = null;
-    state.selectedRole = null;
-    state.notes = [];
-    state.summaryPdfFile = null;
-    authForm.reset();
+    resetSession();
     showScreen("roleScreen");
     return;
   }
@@ -536,15 +561,7 @@ authForm.addEventListener("submit", async event => {
     submitBtn.textContent = state.authMode === "signup" ? "Creating Account..." : "Logging In...";
 
     const user = await authenticateUser(formData);
-
-    state.user.name =
-      user.name || (state.selectedRole === "teacher" ? "Teacher Portal" : "Student Scholar");
-    state.user.email = user.email || "";
-    state.user.course =
-      user.course || (state.selectedRole === "teacher" ? "Faculty Workspace" : state.user.course);
-    state.user.roll = user.roll_no || (state.selectedRole === "teacher" ? "Faculty ID" : state.user.roll);
-    state.user.semester =
-      user.semester || (state.selectedRole === "teacher" ? "All Semesters" : state.user.semester);
+    applyAuthenticatedUser(user);
 
     await loadNotes();
     showScreen("appScreen");
@@ -612,6 +629,10 @@ backToDashboard.addEventListener("click", () => {
 
 toolButtons.forEach(button => {
   button.addEventListener("click", async () => {
+    if (isTeacherRole()) {
+      return;
+    }
+
     const note = getCurrentNote();
     const toolName = button.dataset.tool;
     const tool = tools[toolName];
@@ -626,9 +647,9 @@ toolButtons.forEach(button => {
       toolStatus.textContent = `${tool.label} is being generated from the backend...`;
       toolOutput.textContent = "";
 
-      const attachedPdf =
-        state.summaryPdfFile ||
-        (note.pdf_url ? await fetchPdfFile(note.pdf_url, note.pdf_original_name || `${note.title}.pdf`) : null);
+      const attachedPdf = note.pdf_url
+        ? await fetchPdfFile(note.pdf_url, note.pdf_original_name || `${note.title}.pdf`)
+        : null;
 
       const result = attachedPdf
         ? await callPdfAiEndpoint(tool.pdfEndpoint, attachedPdf)
@@ -643,70 +664,6 @@ toolButtons.forEach(button => {
       setToolButtonsDisabled(false);
     }
   });
-});
-
-summaryFile.addEventListener("change", event => {
-  state.summaryPdfFile = event.target.files[0] || null;
-  updateSummaryPreview(getCurrentNote());
-});
-
-summaryText.addEventListener("input", () => {
-  const currentNote = getCurrentNote();
-
-  if (!summaryText.value.trim()) {
-    updateSummaryPreview(currentNote);
-    return;
-  }
-
-  summaryPreview.classList.remove("hidden");
-
-  if (state.summaryPdfFile) {
-    summaryPreview.innerHTML = `<span>Selected PDF</span><strong>${state.summaryPdfFile.name}</strong>`;
-    return;
-  }
-
-  summaryPreview.innerHTML = currentNote
-    ? `<span>Summary source</span><strong>${currentNote.title}</strong>`
-    : "<span>Summary source</span><strong>Custom pasted text</strong>";
-});
-
-generateSummary.addEventListener("click", async () => {
-  const text = summaryText.value.trim();
-
-  if (!text && !state.summaryPdfFile) {
-    summaryBox.classList.remove("hidden");
-    summaryBox.textContent = "Paste some note text first, open a note, or upload a PDF.";
-    return;
-  }
-
-  try {
-    generateSummary.disabled = true;
-    clearSummary.disabled = true;
-    summaryBox.classList.remove("hidden");
-    summaryBox.textContent = "Generating summary from the backend...";
-
-    const result = state.summaryPdfFile
-      ? await callPdfAiEndpoint("/api/pdf/summarize", state.summaryPdfFile)
-      : await callAiEndpoint("/api/summarize", text);
-
-    summaryBox.textContent = result;
-  } catch (error) {
-    summaryBox.textContent = error.message;
-  } finally {
-    generateSummary.disabled = false;
-    clearSummary.disabled = false;
-  }
-});
-
-clearSummary.addEventListener("click", () => {
-  const currentNote = getCurrentNote();
-
-  state.summaryPdfFile = null;
-  summaryFile.value = "";
-  summaryText.value = currentNote ? currentNote.text : "";
-  summaryBox.classList.add("hidden");
-  summaryBox.textContent = "";
-  updateSummaryPreview(currentNote);
 });
 
 openSidebar.addEventListener("click", () => {
@@ -743,7 +700,9 @@ chatForm.addEventListener("submit", event => {
 
   addMessage(question, "user");
   addMessage(
-    "Use the note tools on the right to generate summaries, important questions, stories, and quizzes from your selected note.",
+    isTeacherRole()
+      ? "Teacher mode is focused on uploading and managing notes. Switch to a student account to use the study tools."
+      : "Use the note tools on the right to generate summaries, important questions, stories, and quizzes from your selected note.",
     "bot"
   );
   chatInput.value = "";

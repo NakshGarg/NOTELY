@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=Cormorant+Garamond:wght@600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="style.css?v=20260331-1" />
 </head>
 <body>
   <div class="bg-orb orb-a"></div>
@@ -157,7 +157,7 @@
 
           <section class="note-view hidden" id="noteView">
             <button class="link-btn back" id="backToDashboard" type="button"><- Back to dashboard</button>
-            <div class="note-layout">
+            <div class="note-layout" id="noteLayout">
               <article class="card note-main">
                 <div class="row between">
                   <div>
@@ -167,10 +167,20 @@
                   <span class="chip" id="noteMeta">Faculty | Semester</span>
                 </div>
                 <div class="detail-grid" id="noteDetails"></div>
+                <div class="pdf-panel hidden" id="notePdfPanel">
+                  <div class="row between pdf-panel-head">
+                    <div>
+                      <p class="tag">Attached PDF</p>
+                      <h3 id="notePdfName">Uploaded note file</h3>
+                    </div>
+                    <a class="btn btn-secondary sm" id="notePdfLink" href="#" target="_blank" rel="noopener noreferrer">Open PDF</a>
+                  </div>
+                  <iframe class="pdf-frame" id="notePdfFrame" title="Uploaded note PDF"></iframe>
+                </div>
                 <div class="note-content" id="noteContent"></div>
               </article>
 
-              <aside class="side-stack">
+              <aside class="side-stack" id="studyToolsPanel">
                 <article class="card">
                   <div>
                     <p class="tag">AI Tools</p>
@@ -184,27 +194,6 @@
                   </div>
                   <p class="muted" id="toolStatus">Choose a tool to transform this note.</p>
                   <div class="tool-output" id="toolOutput"></div>
-                </article>
-
-                <article class="card">
-                  <div>
-                    <p class="tag">PDF Or Text Summary</p>
-                    <h3>Revision Workspace</h3>
-                  </div>
-                  <label class="field">
-                    <span>Upload PDF notes</span>
-                    <input id="summaryFile" type="file" accept=".pdf" />
-                  </label>
-                  <label class="field">
-                    <span>Paste notes for summary</span>
-                    <textarea id="summaryText" rows="7" placeholder="Paste note text here, or open a note to auto-fill this workspace. If a PDF is selected, the PDF will be used first."></textarea>
-                  </label>
-                  <div class="preview hidden" id="summaryPreview"></div>
-                  <div class="row gap">
-                    <button class="btn btn-primary sm" id="generateSummary" type="button">Generate Summary</button>
-                    <button class="btn btn-secondary sm" id="clearSummary" type="button">Clear</button>
-                  </div>
-                  <div class="summary-box hidden" id="summaryBox"></div>
                 </article>
               </aside>
             </div>
@@ -232,6 +221,6 @@
     </div>
   </section>
 
-  <script src="script.js"></script>
+  <script src="script.js?v=20260331-1"></script>
 </body>
 </html>

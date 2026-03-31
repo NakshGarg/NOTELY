@@ -21,6 +21,7 @@ body {
   background: linear-gradient(160deg, #f8f4ee, #f0e6d8 45%, #ecf2ee);
   color: var(--text);
   min-height: 100vh;
+  overflow-x: hidden;
 }
 
 button,
@@ -88,6 +89,8 @@ h2,
 }
 
 .app {
+  width: min(100%, 1680px);
+  margin: 0 auto;
   padding: 24px;
 }
 
@@ -105,7 +108,7 @@ h2,
 }
 
 .card {
-  background: var(--card)Z;
+  background: var(--card);
   backdrop-filter: blur(18px);
   border: 1px solid rgba(255, 255, 255, 0.7);
   border-radius: var(--r);
@@ -145,7 +148,6 @@ h2,
 .actions,
 .row,
 .stats,
-.tool-grid,
 .chat-form,
 .mini-grid,
 .detail-grid {
@@ -155,7 +157,6 @@ h2,
 
 .actions,
 .stats,
-.tool-grid,
 .mini-grid,
 .detail-grid {
   flex-wrap: wrap;
@@ -302,7 +303,7 @@ h2,
 }
 
 .layout {
-  grid-template-columns: 280px 1fr;
+  grid-template-columns: minmax(240px, 280px) minmax(0, 1fr);
   align-items: start;
 }
 
@@ -336,6 +337,7 @@ h2,
 .content {
   display: grid;
   gap: 20px;
+  min-width: 0;
 }
 
 .topbar {
@@ -430,10 +432,45 @@ h2,
 }
 
 .note-layout {
-  grid-template-columns: 1.2fr 0.8fr;
+  grid-template-columns: minmax(0, 1fr) minmax(300px, 380px);
+  align-items: start;
+}
+
+.note-layout.tools-hidden {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.note-main,
+.side-stack {
+  min-width: 0;
+}
+
+.side-stack .card {
+  width: 100%;
+  overflow: hidden;
+}
+
+.side-stack .card h3,
+.side-stack .card .muted {
+  overflow-wrap: anywhere;
+}
+
+.tool-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.tool-grid .btn {
+  width: 100%;
+  min-width: 0;
+  justify-content: center;
+  text-align: center;
 }
 
 .note-content,
+.pdf-panel,
 .summary-box,
 .tool-output,
 .messages {
@@ -448,11 +485,35 @@ h2,
 .summary-box,
 .tool-output {
   white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.tool-output:empty {
+  display: none;
+}
+
+.pdf-panel {
+  display: grid;
+  gap: 16px;
+}
+
+.pdf-panel-head {
+  align-items: center;
+}
+
+.pdf-frame {
+  width: 100%;
+  min-height: 560px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: #fff;
 }
 
 .side-stack {
   display: grid;
-  gap: 20px;
+  gap: 16px;
+  align-content: start;
 }
 
 .drop {
@@ -583,6 +644,10 @@ h2,
   .topbar .chip {
     margin-left: auto;
   }
+
+  .pdf-frame {
+    min-height: 420px;
+  }
 }
 
 @media (max-width: 720px) {
@@ -621,5 +686,9 @@ h2,
   .btn,
   .chat-form button {
     width: 100%;
+  }
+
+  .tool-grid {
+    grid-template-columns: 1fr;
   }
 }

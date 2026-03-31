@@ -2,26 +2,6 @@
   "users": [
     {
       "id": 1,
-      "role": "teacher",
-      "name": "Demo Teacher",
-      "email": "teacher@example.com",
-      "password": "123456",
-      "roll_no": null,
-      "semester": null,
-      "course": null
-    },
-    {
-      "id": 2,
-      "role": "student",
-      "name": "Demo Student",
-      "email": "student@example.com",
-      "password": "123456",
-      "roll_no": "2026CSE014",
-      "semester": "Semester 4",
-      "course": "B.Tech CSE"
-    },
-    {
-      "id": 3,
       "role": "student",
       "name": "Naksh Garg",
       "email": "24011001075@hcesonepat.ac.in",
@@ -29,21 +9,43 @@
       "roll_no": "24011001075",
       "semester": "4th",
       "course": "BTech"
+    },
+    {
+      "id": 2,
+      "role": "teacher",
+      "name": "Naksh Garg",
+      "email": "nakshgarg2006@gmail.com",
+      "password": "123456",
+      "roll_no": null,
+      "semester": null,
+      "course": "BTech"
     }
   ],
   "notes": [
     {
-      "id": "seed-1",
-      "title": "Operating Systems Revision",
-      "subject": "Operating Systems",
-      "course": "B.Tech CSE",
-      "semester": "Semester 4",
-      "faculty": "Demo Teacher",
-      "teacher_email": "teacher@example.com",
-      "text": "Process scheduling, deadlocks, memory management, and quick theory notes for revision week.",
-      "pdf_filename": null,
-      "pdf_original_name": null
+      "id": "note-f984bd987b57",
+      "title": "DAA unit 1",
+      "subject": "DAA",
+      "course": "BTech CSE",
+      "semester": "4",
+      "faculty": "Ms. Sweety",
+      "teacher_email": "nakshgarg2006@gmail.com",
+      "text": "DAA Unit 1",
+      "pdf_filename": "9988d8fce97e4c5184e6a32aac37ab0b.pdf",
+      "pdf_original_name": "Ist Unit DAA pdf.pdf"
+    },
+    {
+      "id": "note-67b1e83f6aa2",
+      "title": "DAA unit 2",
+      "subject": "DAA",
+      "course": "BTech CSE",
+      "semester": "4",
+      "faculty": "Ms. Sweety",
+      "teacher_email": "nakshgarg2006@gmail.com",
+      "text": "DAA Unit 2",
+      "pdf_filename": "fa55be210d8547cdb7a560658e9c7daf.pdf",
+      "pdf_original_name": "2nd unit DAA PDF.pdf"
     }
   ],
-  "next_user_id": 4
+  "next_user_id": 3
 }

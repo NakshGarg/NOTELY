@@ -57,43 +57,9 @@ class LoginRequest(BaseModel):
 
 
 DEFAULT_DATA = {
-    "users": [
-        {
-            "id": 1,
-            "role": "teacher",
-            "name": "Demo Teacher",
-            "email": "teacher@example.com",
-            "password": "123456",
-            "roll_no": None,
-            "semester": None,
-            "course": None,
-        },
-        {
-            "id": 2,
-            "role": "student",
-            "name": "Demo Student",
-            "email": "student@example.com",
-            "password": "123456",
-            "roll_no": "2026CSE014",
-            "semester": "Semester 4",
-            "course": "B.Tech CSE",
-        },
-    ],
-    "notes": [
-        {
-            "id": "seed-1",
-            "title": "Operating Systems Revision",
-            "subject": "Operating Systems",
-            "course": "B.Tech CSE",
-            "semester": "Semester 4",
-            "faculty": "Demo Teacher",
-            "teacher_email": "teacher@example.com",
-            "text": "Process scheduling, deadlocks, memory management, and quick theory notes for revision week.",
-            "pdf_filename": None,
-            "pdf_original_name": None,
-        }
-    ],
-    "next_user_id": 3,
+    "users": [],
+    "notes": [],
+    "next_user_id": 1,
 }
 
 
@@ -152,6 +118,16 @@ def clean_text(text: str) -> str:
     if not text:
         raise HTTPException(status_code=400, detail="Text input cannot be empty.")
     return text
+
+
+def normalize_semester(value: str | None) -> str:
+    raw_value = (value or "").strip().lower()
+    digits = "".join(char for char in raw_value if char.isdigit())
+
+    if digits:
+        return digits
+
+    return " ".join(raw_value.split())
 
 
 def require_api_key() -> None:
@@ -227,19 +203,31 @@ def handle_ai_error(message: str, error: Exception) -> HTTPException:
     return HTTPException(status_code=500, detail=f"{message}: {error}")
 
 
+def file_response_no_cache(path: Path, media_type: str | None = None) -> FileResponse:
+    headers = {
+        "Cache-Control": "no-store, no-cache, must-revalidate, max-age=0",
+        "Pragma": "no-cache",
+        "Expires": "0",
+    }
+    return FileResponse(path, media_type=media_type, headers=headers)
+
+
 @app.get("/")
 def read_root():
-    return FileResponse(FRONTEND_DIR / "index.html")
+    return file_response_no_cache(FRONTEND_DIR / "index.html")
 
 
 @app.get("/style.css")
 def serve_styles():
-    return FileResponse(FRONTEND_DIR / "style.css", media_type="text/css")
+    return file_response_no_cache(FRONTEND_DIR / "style.css", media_type="text/css")
 
 
 @app.get("/script.js")
 def serve_script():
-    return FileResponse(FRONTEND_DIR / "script.js", media_type="application/javascript")
+    return file_response_no_cache(
+        FRONTEND_DIR / "script.js",
+        media_type="application/javascript",
+    )
 
 
 @app.get("/uploads/{filename}")
@@ -249,7 +237,7 @@ def serve_uploaded_file(filename: str):
     if not file_path.exists():
         raise HTTPException(status_code=404, detail="Uploaded file not found.")
 
-    return FileResponse(file_path)
+    return file_response_no_cache(file_path)
 
 
 @app.get("/health")
@@ -330,9 +318,13 @@ def get_notes(role: str, semester: str | None = None):
     notes = [public_note(note) for note in storage["notes"]]
 
     if role == "student":
-        requested_semester = (semester or "").strip().lower()
+        requested_semester = normalize_semester(semester)
         if requested_semester:
-            notes = [note for note in notes if note["semester"].strip().lower() == requested_semester]
+            notes = [
+                note
+                for note in notes
+                if normalize_semester(note["semester"]) == requested_semester
+            ]
 
     notes.sort(key=lambda item: item["id"], reverse=True)
     return {"success": True, "notes": notes}

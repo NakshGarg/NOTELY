@@ -287,15 +287,19 @@ def generate_video():
     return create_response(True, "Video response generated", placeholder_ai_response("video", data["content"]))
 
 
-@app.route("/generate-mindmap", methods=["POST"])
-def generate_mindmap():
+@app.route("/extract-keywords", methods=["POST"])
+def extract_keywords():
     data = get_json_data()
     missing = require_fields(data, ["content"])
 
     if missing:
         return create_response(False, "content is required", status_code=400)
 
-    return create_response(True, "Mindmap generated", placeholder_ai_response("mindmap", data["content"]))
+    return create_response(
+        True,
+        "Keywords extracted",
+        placeholder_ai_response("keywords", data["content"])
+    )
 
 
 @app.route("/generate-story", methods=["POST"])
